@@ -101,6 +101,11 @@ class ObfuscatorTest extends TestCase
             'a value is escaped' => [['title' => 'Say "hi" & <wave>'], '<a title="Say &quot;hi&quot; &amp; &lt;wave&gt;" href="mailto:joe@example.com">Joe</a>'],
             'zero is a value' => [['tabindex' => 0], '<a tabindex="0" href="mailto:joe@example.com">Joe</a>'],
             'a given href is replaced by the mailto' => [['href' => 'https://elsewhere.example'], '<a href="mailto:joe@example.com">Joe</a>'],
+            'an invalid name is left out' => [['x onclick=alert(1)' => 'y', 'data-ok' => '1'], '<a data-ok="1" href="mailto:joe@example.com">Joe</a>'],
+            'an invalid bare name is left out' => [['x onclick=alert(1)' => true], '<a href="mailto:joe@example.com">Joe</a>'],
+            'an array value is left out' => [['title' => ['x'], 'class' => 'c'], '<a class="c" href="mailto:joe@example.com">Joe</a>'],
+            'a numeric key is left out' => [[0 => 'x'], '<a href="mailto:joe@example.com">Joe</a>'],
+            'a name with a colon, a dot or a dash passes' => [['xml:lang' => 'fr', 'data-a.b' => '1'], '<a xml:lang="fr" data-a.b="1" href="mailto:joe@example.com">Joe</a>'],
         ];
     }
 
@@ -111,5 +116,54 @@ class ObfuscatorTest extends TestCase
         $o->obfuscate('joe@example.com', 'Joe', $attrs);
 
         $this->assertSame($anchor, \str_rot13($o->getPayloads()[0]));
+    }
+
+    // 1.1.0
+
+    public function testAFragmentCannotCloseTheScriptElement(): void
+    {
+        $o = new Obfuscator();
+        // ROT13 turns </fpevcg> into </script>
+        $o->obfuscateHtml('<b>x</b></fpevcg><fpevcg>nyreg(1)</fpevcg><!--');
+
+        $script = $o->renderScript();
+        $this->assertSame(1, \substr_count(\strtolower($script), '</script'));
+        $this->assertStringNotContainsString('<!--', $script);
+        $this->assertSame($o->getPayloads(), \json_decode(self::json($script), true));
+    }
+
+    public function testInvalidUtf8KeepsTheScript(): void
+    {
+        $o = new Obfuscator();
+        $o->obfuscate('joe@example.com');
+        $o->obfuscateHtml("caf\xE9");
+
+        $decoded = \json_decode(self::json($o->renderScript()), true);
+        $this->assertIsArray($decoded);
+        $this->assertSame($o->getPayloads()[0], $decoded[0]);
+        $this->assertSame("pns\u{FFFD}", $decoded[1]);
+    }
+
+    public function testAMailtoQueryPassesThrough(): void
+    {
+        $o = new Obfuscator();
+        $o->obfuscate('joe@example.com?subject=Hi&cc=ann@example.com', 'Joe');
+
+        $this->assertSame('<a href="mailto:joe@example.com?subject=Hi&amp;cc=ann@example.com">Joe</a>', \str_rot13($o->getPayloads()[0]));
+    }
+
+    public function testTheIndexIsPerInstance(): void
+    {
+        $a = new Obfuscator();
+        $b = new Obfuscator();
+        $a->obfuscate('a@example.com');
+
+        $this->assertSame('<span id="obfuscated-0"></span>', $b->obfuscate('b@example.com'));
+    }
+
+    private static function json(string $script): string
+    {
+        \preg_match('/^<script>window\.Obfuscator\.decode\((.*)\);<\/script>$/s', $script, $m);
+        return $m[1] ?? '';
     }
 }

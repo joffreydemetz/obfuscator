@@ -12,8 +12,8 @@ composer require jdz/obfuscator
 
 ## Requirements
 
-- PHP 8.2 or higher
-- twig/twig ^3.0
+- PHP 8.2 or higher (tested on 8.2 to 8.6)
+- twig/twig ^3.31.1 (the fixed release of the 2026-12 advisories)
 
 ## Usage
 
@@ -68,6 +68,21 @@ $twig->addExtension(new EmailObfuscatorTwigExtension($obfuscator));
 
 The encoding itself is `JDZ\Obfuscator\Rot13::convert(string $s): string`.
 
+#### The anchor
+
+- `$label` is the link text, HTML-escaped; the address when `null`.
+- `$attrs`: a value is HTML-escaped, `true` writes a bare attribute (`download`), `false` and `null` leave it out, `0` is a value, an array is left out. A given `href` is replaced by the `mailto:`. A key that is not an attribute name (letters, digits, `-`, `_`, `:`, `.`, not starting with a digit, `-` or `.`) is left out.
+- The address goes after `mailto:` as is: `joe@example.com?subject=Hi` keeps its query (HTML-escaped, not URL-encoded).
+
+#### One instance per page
+
+Placeholder ids count from 0 per instance: two instances on one page both write `obfuscated-0`. Share one `Obfuscator` (and give the same one to the Twig extension), print `renderScript()` once after every placeholder, and call `reset()` only between pages.
+
+#### Safety
+
+- `obfuscateHtml()` / `obfuscate_html()` store the HTML as given: pass trusted HTML only.
+- `renderScript()` writes `<` and `>` as `<` / `>`, so no payload can close the `<script>` element, and turns an invalid UTF-8 sequence into U+FFFD instead of dropping every payload. The JS receives the same strings.
+
 ### Twig extension
 
 - Filter `obfuscate(attrs = {})`
@@ -80,6 +95,10 @@ All filter/function outputs are marked `is_safe: html`.
 ## Client-side
 
 Install and load [jizy-obfuscator](https://www.npmjs.com/package/jizy-obfuscator). Placeholder ids (`#obfuscated-0`, `#obfuscated-1`, ...) match the order of the payloads array passed to `Obfuscator.decode`, which is exactly the order returned by `getPayloads()` here.
+
+## Changelog and upgrade
+
+See [CHANGELOG.md](CHANGELOG.md). Version 2.0.0 requires PHP 8.5: read [UPGRADE.md](UPGRADE.md).
 
 ## Testing
 
