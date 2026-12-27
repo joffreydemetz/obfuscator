@@ -76,4 +76,28 @@ class ExtensionTest extends TestCase
         $this->assertSame('<a href="mailto:a@example.com">a@example.com</a>', \str_rot13($payloads[0]));
         $this->assertSame('<a href="mailto:b@example.com">b@example.com</a>', \str_rot13($payloads[1]));
     }
+
+    // 2.0.0
+
+    public function testTheExtensionHasNoName(): void
+    {
+        $this->assertFalse(\method_exists(EmailObfuscatorTwigExtension::class, 'getName'));
+    }
+
+    /** Twig calls the closures with what the template holds: a number, a Stringable (Markup) */
+    public function testATemplateValueThatIsNotAStringIsWrittenAsOne(): void
+    {
+        $twig = new Environment(new ArrayLoader([
+            'page.twig' => "{{ email|obfuscate }}{{ obfuscate_email('joe@example.com', 12) }}{{ obfuscate_html(email) }}",
+        ]), ['autoescape' => 'html', 'strict_variables' => true]);
+        $twig->addExtension(new EmailObfuscatorTwigExtension($this->obfuscator));
+
+        $twig->render('page.twig', ['email' => new \Twig\Markup('joe@example.com', 'UTF-8')]);
+
+        $this->assertSame([
+            '<a href="mailto:joe@example.com">joe@example.com</a>',
+            '<a href="mailto:joe@example.com">12</a>',
+            'joe@example.com',
+        ], \array_map(\str_rot13(...), $this->obfuscator->getPayloads()));
+    }
 }

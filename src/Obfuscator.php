@@ -28,8 +28,7 @@ class Obfuscator
      *                                   a bare attribute, `false` and `null` leave it out, a given `href` is
      *                                   replaced by the mailto. A key that is not an attribute name (letters,
      *                                   digits, `-`, `_`, `:`, `.`, not starting with a digit, `-` or `.`)
-     *                                   is left out, and so is a value that is not a scalar or a Stringable
-     *                                   (1.1.0).
+     *                                   is left out, and so is a value that is not a scalar or a Stringable.
      * @return string the placeholder
      */
     public function obfuscate(string $email, ?string $label = null, array $attrs = []): string
@@ -67,7 +66,7 @@ class Obfuscator
      * The `<script>` that decodes the payloads ('' when there is none); print it once,
      * after the jizy-obfuscator script and every placeholder.
      *
-     * `<` and `>` are written `<` / `>` (1.1.0), so no payload can close the
+     * `<` and `>` are written `\u003C` / `\u003E`, so no payload can close the
      * script element; an invalid UTF-8 sequence becomes U+FFFD instead of emptying the
      * whole array. The JS receives the same strings.
      */

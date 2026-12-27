@@ -20,16 +20,6 @@ class EmailObfuscatorTwigExtension extends TwigAbstractExtension
     public function __construct(protected Obfuscator $obfuscator) {}
 
     /**
-     * A Twig 1 leftover: Twig 3 never calls it.
-     *
-     * @deprecated since 1.1.0, removed in 2.0.0.
-     */
-    public function getName(): string
-    {
-        return 'jdz.emailObfuscator';
-    }
-
-    /**
      * `{{ email|obfuscate }}`, `{{ email|obfuscate({ class: 'email' }) }}`.
      *
      * @return TwigFilter[]

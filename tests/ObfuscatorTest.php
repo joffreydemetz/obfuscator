@@ -167,4 +167,15 @@ class ObfuscatorTest extends TestCase
         \preg_match('/^<script>window\.Obfuscator\.decode\((.*)\);<\/script>$/s', $script, $m);
         return $m[1] ?? '';
     }
+
+    // 2.0.0
+
+    /** the exact bytes of the script */
+    public function testTheScriptEscapesAngleBrackets(): void
+    {
+        $o = new Obfuscator();
+        $o->obfuscateHtml('<b>é/</b>');
+
+        $this->assertSame('<script>window.Obfuscator.decode(["\u003Co\u003Eé/\u003C/o\u003E"]);</script>', $o->renderScript());
+    }
 }

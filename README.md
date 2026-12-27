@@ -12,8 +12,8 @@ composer require jdz/obfuscator
 
 ## Requirements
 
-- PHP 8.2 or higher (tested on 8.2 to 8.6)
-- twig/twig ^3.31.1 (the fixed release of the 2026-12 advisories)
+- PHP 8.5 or higher (tested on 8.5 and 8.6); on PHP 8.2 to 8.4, use the 1.1 line (`^1.1`)
+- twig/twig ^3.32.1 (the older releases have security advisories)
 
 ## Usage
 
@@ -81,7 +81,7 @@ Placeholder ids count from 0 per instance: two instances on one page both write 
 #### Safety
 
 - `obfuscateHtml()` / `obfuscate_html()` store the HTML as given: pass trusted HTML only.
-- `renderScript()` writes `<` and `>` as `<` / `>`, so no payload can close the `<script>` element, and turns an invalid UTF-8 sequence into U+FFFD instead of dropping every payload. The JS receives the same strings.
+- `renderScript()` writes `<` and `>` as `\u003C` / `\u003E`, so no payload can close the `<script>` element, and turns an invalid UTF-8 sequence into U+FFFD instead of dropping every payload. The JS receives the same strings.
 
 ### Twig extension
 
@@ -98,7 +98,7 @@ Install and load [jizy-obfuscator](https://www.npmjs.com/package/jizy-obfuscator
 
 ## Changelog and upgrade
 
-See [CHANGELOG.md](CHANGELOG.md). Version 2.0.0 requires PHP 8.5: read [UPGRADE.md](UPGRADE.md).
+See [CHANGELOG.md](CHANGELOG.md). Coming from 1.x: read [UPGRADE.md](UPGRADE.md).
 
 ## Testing
 
