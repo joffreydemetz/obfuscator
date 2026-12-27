@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Obfuscator\Extension;
@@ -16,9 +17,7 @@ use Twig\TwigFunction;
  */
 class EmailObfuscatorTwigExtension extends TwigAbstractExtension
 {
-    public function __construct(protected Obfuscator $obfuscator)
-    {
-    }
+    public function __construct(protected Obfuscator $obfuscator) {}
 
     /**
      * A Twig 1 leftover: Twig 3 never calls it.
@@ -40,8 +39,8 @@ class EmailObfuscatorTwigExtension extends TwigAbstractExtension
         return [
             new TwigFilter(
                 'obfuscate',
-                fn (string $email, array $attrs = []): string => $this->obfuscator->obfuscate($email, null, $attrs),
-                ['is_safe' => ['html']]
+                fn(string $email, array $attrs = []): string => $this->obfuscator->obfuscate($email, null, $attrs),
+                ['is_safe' => ['html']],
             ),
         ];
     }
@@ -57,18 +56,18 @@ class EmailObfuscatorTwigExtension extends TwigAbstractExtension
         return [
             new TwigFunction(
                 'obfuscate_email',
-                fn (string $email, ?string $label = null, array $attrs = []): string => $this->obfuscator->obfuscate($email, $label, $attrs),
-                ['is_safe' => ['html']]
+                fn(string $email, ?string $label = null, array $attrs = []): string => $this->obfuscator->obfuscate($email, $label, $attrs),
+                ['is_safe' => ['html']],
             ),
             new TwigFunction(
                 'obfuscate_html',
-                fn (string $html): string => $this->obfuscator->obfuscateHtml($html),
-                ['is_safe' => ['html']]
+                fn(string $html): string => $this->obfuscator->obfuscateHtml($html),
+                ['is_safe' => ['html']],
             ),
             new TwigFunction(
                 'obfuscate_script',
-                fn (): string => $this->obfuscator->renderScript(),
-                ['is_safe' => ['html']]
+                fn(): string => $this->obfuscator->renderScript(),
+                ['is_safe' => ['html']],
             ),
         ];
     }

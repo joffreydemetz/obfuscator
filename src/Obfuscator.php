@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Obfuscator;
@@ -78,7 +79,7 @@ class Obfuscator
 
         $json = \json_encode(
             $this->payloads,
-            \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_HEX_TAG | \JSON_INVALID_UTF8_SUBSTITUTE
+            \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_HEX_TAG | \JSON_INVALID_UTF8_SUBSTITUTE,
         );
 
         return '<script>window.Obfuscator.decode(' . $json . ');</script>';

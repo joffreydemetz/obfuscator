@@ -12,7 +12,7 @@ use JDZ\Obfuscator\Obfuscator;
 
 $obfuscator = new Obfuscator();
 
-echo "Contact: "  . $obfuscator->obfuscate('joe@example.com') . "\n";
+echo "Contact: " . $obfuscator->obfuscate('joe@example.com') . "\n";
 echo "Support: " . $obfuscator->obfuscate('support@example.com', 'Write to support', ['class' => 'email']) . "\n";
 echo "Custom:  " . $obfuscator->obfuscateHtml('<strong>hello</strong>') . "\n";
 
